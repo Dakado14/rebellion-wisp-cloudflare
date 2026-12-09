@@ -1,4 +1,9 @@
 name = "rebellion-wisp-cloudflare"
-main = "src/index.js"
+main = "build/worker/shim.mjs"
 compatibility_date = "2026-12-08"
-workers_dev = true
+
+[build]
+command = "cargo install -q worker-build && worker-build --release"
+
+[env.dev]
+build = { command = "cargo install -q worker-build && worker-build --dev" }
