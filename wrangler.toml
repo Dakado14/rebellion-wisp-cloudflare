@@ -4,4 +4,4 @@ compatibility_date = "2026-12-08"
 workers_dev = true
 
 [build]
-command = "cargo install -q worker-build@^0.1 && worker-build --release"
+command = "cargo install -q worker-build@^0.1 && cargo install -q wasm-bindgen-cli --version 0.2.130 && WASM_BINDGEN_BIN=\"$(command -v wasm-bindgen)\" worker-build --release"
