@@ -14,6 +14,15 @@ jobs:
       - name: Get repository code
         uses: actions/checkout@v4
 
+      - name: Check project files
+        run: |
+          echo "CURRENT DIRECTORY:"
+          pwd
+          echo "ROOT FILES:"
+          ls -la
+          echo "CARGO FILE SEARCH:"
+          find . -maxdepth 4 -iname "Cargo.toml"
+
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
 
