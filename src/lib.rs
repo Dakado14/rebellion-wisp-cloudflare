@@ -29,7 +29,19 @@ async fn stream_handler(
 ) -> Result<()> {
     match packet.stream_type {
         StreamType::Tcp => {
-            let mut socket = Socket::builder().connect(packet.host, packet.port)?;
+            let host = packet.host.clone();
+            let port = packet.port;
+
+            console_log!("Opening TCP connection");
+
+            let mut socket = Socket::builder()
+                .allow_half_open(true)
+                .connect(host.clone(), port)?;
+
+            socket.opened().await?;
+
+            console_log!("TCP connection opened");
+
             let mut wisp_socket = stream.into_async_rw().compat();
 
             tokio::io::copy_bidirectional(
@@ -37,7 +49,10 @@ async fn stream_handler(
                 &mut wisp_socket,
             )
             .await?;
+
+            console_log!("TCP relay completed");
         }
+
         StreamType::Udp | StreamType::Other(_) => {
             stream
                 .close(CloseReason::ServerStreamInvalidInfo)
@@ -48,6 +63,7 @@ async fn stream_handler(
 
     Ok(())
 }
+            
 
 async fn ws_handler(ws: WebSocket, env: Env) -> Result<()> {
     let (tx, rx) = WebSocketWrapper::connect(ws);
